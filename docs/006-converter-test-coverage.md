@@ -64,9 +64,9 @@ Ruff reports `All checks passed!`.
   if the optional dependency is absent.
 - `external_deps.py` line 209 - nested CSS recursion beyond depth 3.
 - `file_processor.py` lines 12-13 - tqdm import failure fallback.
-- `file_processor.py` line 45 - branch that is unreachable through
-  `process_html_content()` because the earlier root-relative rewrite already
-  strips the leading slash before the index check.
+- `file_processor.py` line 45 - the absolute-link target branch is not covered;
+  it is reached only when the rewritten HTML still starts with a slash (for
+  example a doubled slash such as `href="//about/"`).
 - The top-level scripts (`website_converter.py`, `create_config.py`,
   `httrack_wrapper.py`) remain outside this pass, as do the optional Pillow
   branches in `image_optimizer.py`.

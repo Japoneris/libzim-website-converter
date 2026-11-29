@@ -107,9 +107,12 @@ Unit tests live in `tests/` and mirror the modules:
 - `test_zim_item.py` - libzim item metadata and content providers
 - `test_external_deps.py` - external URL discovery, download, nested CSS and rewriting
 - `test_file_processor.py` - HTML rewriting, asset discovery, dry-run processing and ZIM items
-- `test_image_optimizer.py` - format preservation and small-image skip
+- `test_image_optimizer.py` - format preservation, resize and skip paths (8)
+- `test_mime_types.py` - MIME lookup for known, mixed-case and unknown extensions
 - `test_report_generator.py` - HTML report rendering and write-failure handling
 - `test_path_utils.py` - main-page resolution
+- `test_website_converter.py` - dry-run, archive creation, metadata and CLI error paths
+- `test_create_config.py` - prompt behavior, site detection and generated config
 - `test_cli.py` - CLI help smoke test
 
 ```bash
