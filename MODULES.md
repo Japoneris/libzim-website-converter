@@ -103,14 +103,18 @@ python3 website_converter.py config/myblog.json
 Unit tests live in `tests/` and mirror the modules:
 
 - `test_validation.py` - shared validators and config-builder parity
-- `test_file_processor.py` - HTML path rewriting and index-link validation
+- `test_config.py` - config loading, defaults and logging levels
+- `test_zim_item.py` - libzim item metadata and content providers
+- `test_external_deps.py` - external URL discovery, download, nested CSS and rewriting
+- `test_file_processor.py` - HTML rewriting, asset discovery, dry-run processing and ZIM items
 - `test_image_optimizer.py` - format preservation and small-image skip
-- `test_report_generator.py` - HTML report renders without breaking on CSS braces
+- `test_report_generator.py` - HTML report rendering and write-failure handling
 - `test_path_utils.py` - main-page resolution
 - `test_cli.py` - CLI help smoke test
 
 ```bash
 my_env/bin/python -m pytest -q
+my_env/bin/python -m pytest -q --cov=converter --cov-report=term-missing
 ```
 
 ### Linting
