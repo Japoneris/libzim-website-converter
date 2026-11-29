@@ -113,11 +113,12 @@ Unit tests live in `tests/` and mirror the modules:
 - `test_path_utils.py` - main-page resolution
 - `test_website_converter.py` - dry-run, archive creation, metadata and CLI error paths
 - `test_create_config.py` - prompt behavior, site detection and generated config
+- `test_httrack_wrapper.py` - URL-derived names, config creation, downloads, favicon lookup and CLI
 - `test_cli.py` - CLI help smoke test
 
 ```bash
 my_env/bin/python -m pytest -q
-my_env/bin/python -m pytest -q --cov=converter --cov-report=term-missing
+my_env/bin/python -m pytest -q --cov=converter --cov=website_converter --cov=create_config --cov=httrack_wrapper --cov-report=term-missing
 ```
 
 ### Linting
