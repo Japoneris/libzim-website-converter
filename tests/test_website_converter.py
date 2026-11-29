@@ -47,7 +47,7 @@ class _FakeCreator:
     def set_mainpath(self, main_page):
         self.calls.append(("set_mainpath", main_page))
 
-    def add_illustration(self, data, size):
+    def add_illustration(self, size, content):
         self.calls.append(("add_illustration", size))
 
     def add_metadata(self, name, value):
@@ -187,7 +187,7 @@ def test_archive_warns_about_missing_main_page_and_failed_illustration(tmp_path,
     config = _config(tmp_path, site, icon=str(icon), main_page="missing.html")
 
     class _PartialCreator(_FakeCreator):
-        def add_illustration(self, data, size):
+        def add_illustration(self, size, content):
             raise RuntimeError("bad icon")
 
         def add_metadata(self, name, value):
@@ -201,6 +201,29 @@ def test_archive_warns_about_missing_main_page_and_failed_illustration(tmp_path,
     assert "not found on disk" in caplog.text
     assert "Failed to add illustration: bad icon" in caplog.text
     assert "Failed to add metadata: bad metadata" in caplog.text
+
+
+def test_archive_passes_illustration_arguments_in_libzim_order(tmp_path, monkeypatch, caplog):
+    caplog.set_level(logging.INFO)
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "index.html").write_text("<p>home</p>", encoding="utf-8")
+    icon = tmp_path / "icon.png"
+    icon.write_bytes(b"fake png")
+    config = _config(tmp_path, site, icon=str(icon))
+
+    class _StrictCreator(_FakeCreator):
+        def add_illustration(self, size, content):
+            assert isinstance(size, int), "libzim expects the size first"
+            assert isinstance(content, bytes), "libzim expects the PNG bytes second"
+            super().add_illustration(size, content)
+
+    monkeypatch.setattr(website_converter, "Creator", _StrictCreator)
+    _StrictCreator.instances.clear()
+
+    website_converter.main([str(config)])
+
+    assert ("add_illustration", 48) in _StrictCreator.instances[0].calls
 
 
 def test_creator_failure_exits_with_error(tmp_path, monkeypatch, caplog):

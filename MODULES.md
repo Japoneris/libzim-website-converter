@@ -9,6 +9,7 @@ ZimSite/
 ├── website_converter.py       # CLI entry point (main(argv))
 ├── httrack_wrapper.py         # HTTrack wrapper utility
 ├── create_config.py           # Interactive config file builder
+├── zim_metadata.py            # ZIM metadata inspector/editor CLI
 ├── converter/                 # Converter package (all modules)
 │   ├── __init__.py            # Public API re-exports
 │   ├── zim_item.py            # ZIM Item wrapper
@@ -19,7 +20,8 @@ ZimSite/
 │   ├── report_generator.py    # HTML report generation
 │   ├── mime_types.py          # MIME type mappings
 │   ├── external_deps.py       # External URL discovery/download/rewrite
-│   └── file_processor.py      # Core file processing
+│   ├── file_processor.py      # Core file processing
+│   └── zim_editor.py          # Metadata-preserving ZIM rebuild
 ├── tests/                     # Unit tests (pytest)
 ├── docs/                      # Numbered feature notes
 ├── pytest.ini                 # Test configuration
@@ -38,6 +40,7 @@ The original monolithic `website_converter.py` (720 lines) was split into a pack
 - **website_converter.py** (291 lines) - Argument parsing, config-driven orchestration, ZIM creation. The body lives in `main(argv=None)`, so the CLI can be imported and smoke-tested.
 - **httrack_wrapper.py** (402 lines) - Downloads a website with httrack, discovers a favicon, and writes a config file.
 - **create_config.py** (236 lines) - Interactive config builder. Shares `converter.validation` helpers with the converter instead of defining its own.
+- **zim_metadata.py** (131 lines) - `show`, `export` and `edit` commands for the metadata of an existing ZIM. The edit command rebuilds the archive with the same content and new metadata.
 
 ### Converter Package (`converter/`)
 
@@ -81,6 +84,11 @@ The original monolithic `website_converter.py` (720 lines) was split into a pack
    - `process_dry_run()` - Analyze files without creating a ZIM
    - `process_files()` - Main file processing and ZIM item creation
 
+10. **zim_editor.py** (221 lines)
+   - `read_metadata()`, `metadata_profile()`, `export_profile()` - Inspect and save metadata
+   - `rewrite_zim()` - Copy user entries, redirects, illustration and main page into a new archive with new metadata
+   - `apply_profile()`, `replace_metadata()` - Reuse a JSON profile or replace in place
+
 ## Benefits of This Structure
 
 - **Maintainability**: Each module has a single, clear responsibility
@@ -114,11 +122,13 @@ Unit tests live in `tests/` and mirror the modules:
 - `test_website_converter.py` - dry-run, archive creation, metadata and CLI error paths
 - `test_create_config.py` - prompt behavior, site detection and generated config
 - `test_httrack_wrapper.py` - URL-derived names, config creation, downloads, favicon lookup and CLI
+- `test_zim_editor.py` - metadata-preserving archive rebuild and JSON profiles
+- `test_zim_metadata_cli.py` - show/export/edit commands and their error paths
 - `test_cli.py` - CLI help smoke test
 
 ```bash
 my_env/bin/python -m pytest -q
-my_env/bin/python -m pytest -q --cov=converter --cov=website_converter --cov=create_config --cov=httrack_wrapper --cov-report=term-missing
+my_env/bin/python -m pytest -q --cov=converter --cov=zim_metadata --cov=website_converter --cov=create_config --cov=httrack_wrapper --cov-report=term-missing
 ```
 
 ### Linting

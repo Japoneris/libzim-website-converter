@@ -207,7 +207,7 @@ def main(argv=None):
                     # Add illustration if available
                     if illustration:
                         try:
-                            creator.add_illustration(illustration, 48)
+                            creator.add_illustration(48, illustration)
                         except Exception as e:
                             logger.warning(f"Failed to add illustration: {e}")
 

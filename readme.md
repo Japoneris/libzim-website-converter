@@ -53,6 +53,7 @@ ZimSite/
 ├── website_converter.py    # Main ZIM converter script (config-file CLI)
 ├── httrack_wrapper.py      # HTTrack wrapper script
 ├── create_config.py        # Interactive config file builder
+├── zim_metadata.py         # Inspect and edit metadata of an existing ZIM
 ├── converter/              # Converter package (one module per concern)
 │   ├── config.py           # Config loading, defaults, logging
 │   ├── validation.py       # Shared metadata validation
@@ -62,7 +63,8 @@ ZimSite/
 │   ├── image_optimizer.py  # Optional image optimization
 │   ├── report_generator.py # HTML validation report
 │   ├── mime_types.py       # Extension → MIME type mapping
-│   └── zim_item.py         # libzim Item wrapper
+│   ├── zim_item.py         # libzim Item wrapper
+│   └── zim_editor.py       # Metadata-preserving ZIM rebuild
 ├── tests/                  # Unit tests (pytest)
 ├── docs/                   # Numbered feature notes
 ├── pytest.ini              # Test configuration
@@ -106,6 +108,36 @@ python3 httrack_wrapper.py https://example.com/docs/page.html --single-page
 - `--single-page` - Download only the given URL (adds `-r1` to httrack)
 - `--skip-download` - Only create config file, skip download
 - `--no-favicon` - Skip favicon fetching
+
+## Editing metadata of an existing ZIM
+
+A ZIM archive is immutable: metadata cannot be patched in place. `zim_metadata.py`
+therefore rebuilds the archive, copying its pages, redirects, illustration and
+main page while replacing the metadata. The source file is left untouched unless
+`--replace` is used.
+
+```bash
+# Inspect metadata
+python3 zim_metadata.py show zim_files/mysite.zim
+python3 zim_metadata.py show zim_files/mysite.zim --json
+
+# Save metadata once, then reuse it on other archives
+python3 zim_metadata.py export zim_files/mysite.zim --output config/mysite-metadata.json
+python3 zim_metadata.py edit zim_files/other.zim --profile config/mysite-metadata.json
+
+# Change one field, writing to a new file
+python3 zim_metadata.py edit zim_files/mysite.zim --title "My revised site" --output zim_files/mysite-v2.zim
+
+# Replace in place, or preview first
+python3 zim_metadata.py edit zim_files/mysite.zim --title "My revised site" --replace --dry-run
+python3 zim_metadata.py edit zim_files/mysite.zim --title "My revised site" --replace
+```
+
+`--profile` also accepts a normal `create_config.py` config file: only metadata
+keys are applied, so the same config can serve both the build and later edits.
+The original three-step workflow remains the source of truth for download-time
+settings (`cleanup`, `resolve_external`, `optimize_images`, `main_page`), which
+are not stored as ZIM metadata.
 
 ## Examples
 

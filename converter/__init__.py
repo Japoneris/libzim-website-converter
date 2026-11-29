@@ -17,6 +17,7 @@ from .mime_types import MIME_TYPES, get_mime_type
 from .path_utils import resolve_main_page
 from .report_generator import generate_link_validation_report
 from .validation import sanitize_filename, validate_filename, validate_language_code
+from .zim_editor import apply_profile, export_profile, read_metadata, replace_metadata, rewrite_zim
 from .zim_item import MyItem
 
 __all__ = [
@@ -39,6 +40,11 @@ __all__ = [
     'resolve_external_dependencies',
     'replace_external_urls',
     'resolve_main_page',
+    'read_metadata',
+    'rewrite_zim',
+    'apply_profile',
+    'export_profile',
+    'replace_metadata',
 ]
 
 __version__ = '1.0.0'
